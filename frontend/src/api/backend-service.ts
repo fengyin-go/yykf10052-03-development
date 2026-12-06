@@ -1,8 +1,18 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
 import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  DeliveryEvidence,
+  DeliveryDetail,
+  DeliveryReceipt,
+  DeliveryView,
+  PendingItem,
+  VerificationActionResult,
+} from '@/data/verification'
 
 export { moduleMeta }
+
+const VERIFY_BASE = '/api/notarize-verification'
 
 export async function listEntries(
   key: string,
@@ -67,4 +77,74 @@ export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
+}
+
+// ------------------------------------------------------------ 链上存证核验视图
+async function verificationJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await request(`${VERIFY_BASE}${path}`, init)
+  if (!response.ok) {
+    let message = '存证核验接口返回异常'
+    try {
+      const payload = await response.json()
+      message = payload.detail || message
+    } catch {
+      /* 回包不是 JSON 时保留默认说明 */
+    }
+    throw new Error(message)
+  }
+  return (await response.json()) as T
+}
+
+export function loadDeliveryView(deliveryNo: string): Promise<DeliveryView> {
+  return verificationJson<DeliveryView>(`/deliveries/${encodeURIComponent(deliveryNo)}`)
+}
+
+export function loadDeliveryHashes(deliveryNo: string): Promise<DeliveryView> {
+  return loadDeliveryView(deliveryNo)
+}
+
+export function loadHashDetail(
+  deliveryNo: string,
+  hashNo: string,
+): Promise<DeliveryDetail> {
+  return verificationJson(`/deliveries/${encodeURIComponent(deliveryNo)}/hashes/${encodeURIComponent(hashNo)}`)
+}
+
+export function loadDeliveryEvidence(deliveryNo: string): Promise<DeliveryEvidence> {
+  return verificationJson<DeliveryEvidence>(`/deliveries/${encodeURIComponent(deliveryNo)}/evidence`)
+}
+
+export function loadPendingList(): Promise<{ items: PendingItem[]; count: number }> {
+  return verificationJson(`/pending`)
+}
+
+export function loadDeliveryReceipts(deliveryNo: string): Promise<{ items: DeliveryReceipt[]; total: number }> {
+  return verificationJson(`/receipts?delivery_no=${encodeURIComponent(deliveryNo)}`)
+}
+
+export function loadReceipt(receiptNo: string): Promise<DeliveryReceipt> {
+  return verificationJson<DeliveryReceipt>(`/receipts/${encodeURIComponent(receiptNo)}`)
+}
+
+export function runDeliveryAction(
+  deliveryNo: string,
+  action: string,
+  values: Record<string, string | number | boolean> = {},
+): Promise<VerificationActionResult> {
+  return verificationJson<VerificationActionResult>(
+    `/deliveries/${encodeURIComponent(deliveryNo)}/actions`,
+    { method: 'POST', body: JSON.stringify({ action, values }) },
+  )
+}
+
+export function runHashAction(
+  deliveryNo: string,
+  hashNo: string,
+  action: string,
+  values: Record<string, string | number | boolean> = {},
+): Promise<VerificationActionResult> {
+  return verificationJson<VerificationActionResult>(
+    `/deliveries/${encodeURIComponent(deliveryNo)}/hashes/${encodeURIComponent(hashNo)}/actions`,
+    { method: 'POST', body: JSON.stringify({ action, values }) },
+  )
 }

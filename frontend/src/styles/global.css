@@ -251,3 +251,46 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* 链上存证核验视图 */
+.verify-panel {
+  margin: 16px 0 20px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.verify-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.verify-head h3 { margin: 0; font-size: 16px; }
+.verify-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.verify-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.verify-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .verify-grid { grid-template-columns: 1fr; }
+}
+.verify-side { display: flex; flex-direction: column; gap: 12px; }
+.verify-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fafbfc; }
+.verify-card h4 { margin: 0 0 8px; font-size: 14px; }
+.verify-note { font-size: 12px; color: var(--muted); margin: 6px 0; }
+.verify-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; }
+.verify-dl dt { font-size: 12px; color: var(--muted); }
+.verify-dl dd { font-size: 12px; margin: 0; word-break: break-all; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.data-table.compact th, .data-table.compact td { padding: 5px 8px; font-size: 12px; }

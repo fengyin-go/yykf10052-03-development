@@ -48,6 +48,7 @@ npm run dev
 
 ## 业务模块
 
+
 | 模块 | 目录 | 业务对象 | 主要字段 |
 | --- | --- | --- | --- |
 | 证书管理 | `certificate` | 证书 | 证书编号、证书类型、颁发机构 |
@@ -71,7 +72,35 @@ npm run dev
 | 链上存证 | `notarize` | 存证 | 存证编号、交易哈希、存证时间 |
 | 额度管理 | `limit` | 额度 | 额度编号、日剩余量、月剩余量 |
 
+## 链上存证核验
+
+链上存证附带按交付单的存证核验视图，供审计收件人核对确认依据：
+
+```text
+GET  /api/notarize-verification/deliveries             交付单列表
+GET  /api/notarize-verification/deliveries/{单号}       按交付单的哈希完整度（可办/待补）
+GET  /api/notarize-verification/deliveries/{单号}/evidence  两个批准与审计核对结论
+GET  /api/notarize-verification/deliveries/{单号}/hashes/{H} 受理详情
+GET  /api/notarize-verification/pending                 签收状态同步的待审清单
+GET  /api/notarize-verification/receipts/{回条号}       撤回后按原号重查受理回条
+POST /api/notarize-verification/deliveries/{单号}/actions   撤回（可同事务补报 122）
+POST /api/notarize-verification/deliveries/{单号}/hashes/{H}/actions
+     常规签收 / 补报 / 独立签收 / 回包 / 回包中断 / 恢复
+```
+
+验收口径：
+
+- D9 常规交付含 H1、H2；H1 高度 120 已有领用回条，H2 更正前缺高度。
+- 缺区块高度的哈希拿不到签收受理；D10 的同名哈希只属于 D10，不混入 D9。
+- 常规签收与独立补核共用证据台账，同一份有效证据仅保留一次生效结案记录
+  （回包中断后恢复、再走常规签收入口也不会产生第二条）。
+- 撤回后 H1 受理详情仍可按原回条号重查并对照高度 120；H2 按独立批准提交，
+  独立签收返回已受理结论与交付端冲突核对结果。
+- 兼容入口 `/api/notarize/verification/...`、`/api/notarize/deliveries/...`
+  与主入口共享同一台账实例。
+
 ## 约定
+
 
 - 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。
 - 各模块的校验和状态流转位于对应的服务文件中。
